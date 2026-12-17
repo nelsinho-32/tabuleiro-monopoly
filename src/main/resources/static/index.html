@@ -11,7 +11,7 @@
         main { max-width: 1280px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
         .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
         .board-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-        .space { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; }
+        .space { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; min-height: 102px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; }
         .space.active-space { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
         .space-type { font-size: 10px; text-transform: uppercase; color: #94a3b8; font-weight: 700; }
         .space-name { font-weight: 600; margin: 4px 0; color: #f8fafc; }
@@ -23,11 +23,16 @@
         .btn-success { background: #16a34a; }
         .btn-warn { background: #d97706; }
         input, select { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+        input[type="checkbox"] { width: auto; margin-right: 6px; }
         .player-row { border-bottom: 1px solid #334155; padding: 8px 0; font-size: 13px; }
-        .log { max-height: 220px; overflow-y: auto; font-size: 12px; background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid #334155; }
+        .log { max-height: 200px; overflow-y: auto; font-size: 12px; background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid #334155; }
         .log div { margin-bottom: 5px; border-bottom: 1px dashed #1e293b; padding-bottom: 4px; }
+        .summary-box { margin-top: 14px; background: #0f172a; border: 1px solid #16a34a; border-radius: 8px; padding: 12px; font-size: 13px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+        th, td { border-bottom: 1px solid #334155; padding: 6px; text-align: left; }
         .hidden { display: none; }
-        .row { display: flex; gap: 8px; }
+        .row { display: flex; gap: 8px; align-items: center; }
+        label.check { display: flex; align-items: center; font-size: 13px; margin: 6px 0; }
     </style>
 </head>
 <body>
@@ -49,12 +54,21 @@
                     <input type="text" placeholder="Personagem" value="Carro" class="p-char">
                 </div>
             </div>
+            <div class="row">
+                <input type="number" id="cfgInitialBalance" placeholder="Saldo Inicial" value="1500">
+                <input type="number" id="cfgMaxRounds" placeholder="Max Rodadas" value="20">
+            </div>
+            <select id="cfgVictoryMode">
+                <option value="false">Encerramento: Ultimo jogador solvente</option>
+                <option value="true">Encerramento: Limite de rodadas (maior patrimonio)</option>
+            </select>
             <button class="btn" onclick="addPlayerField()">+ Adicionar Jogador</button>
             <button class="btn btn-success" onclick="startGame()">Iniciar Partida</button>
         </div>
         <div id="boardPanel" class="hidden">
             <h2>Tabuleiro (20 Casas)</h2>
             <div id="boardGrid" class="board-grid"></div>
+            <div id="summaryPanel" class="summary-box hidden"></div>
         </div>
     </section>
 
@@ -67,6 +81,7 @@
                 <button class="btn btn-success" id="btnBuy" onclick="apiAction('buy')">Comprar Propriedade</button>
                 <button class="btn btn-warn" id="btnBail" onclick="apiAction('bail')">Pagar Fianca</button>
                 <button class="btn" id="btnEndTurn" onclick="endTurn()">Encerrar Turno</button>
+                <button class="btn" onclick="loadSummary()">Ver Resumo</button>
             </div>
             <div id="actionMessage" style="margin:8px 0;color:#38bdf8;font-size:13px;"></div>
             <h3>Jogadores</h3>
@@ -79,7 +94,11 @@
                 <input type="number" id="tradeOfferedCash" placeholder="Oferta R$" value="0">
                 <input type="number" id="tradeRequestedCash" placeholder="Pedido R$" value="0">
             </div>
-            <button class="btn" onclick="executeTrade()">Executar Negociacao (Com Aceite)</button>
+            <label class="check">
+                <input type="checkbox" id="tradeAccepted" checked>
+                Destinatario concorda com os termos da negociacao
+            </label>
+            <button class="btn" onclick="executeTrade()">Executar Negociacao</button>
             <h3>Eventos</h3>
             <div id="eventLog" class="log"></div>
         </div>
@@ -109,10 +128,13 @@
                 players.push({ name: names[i].value.trim(), character: chars[i].value.trim() });
             }
         }
+        const initialBalance = Number(document.getElementById('cfgInitialBalance').value || 1500);
+        const maxRounds = Number(document.getElementById('cfgMaxRounds').value || 20);
+        const useMaxRoundsVictory = document.getElementById('cfgVictoryMode').value === 'true';
         const res = await fetch('/api/games', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ players, shuffleOrder: true })
+            body: JSON.stringify({ players, initialBalance, maxRounds, useMaxRoundsVictory, shuffleOrder: true })
         });
         const data = await res.json();
         if (!res.ok) {
@@ -154,6 +176,7 @@
         const requestedPropId = document.getElementById('tradeRequestedProp').value;
         const offeredCash = Number(document.getElementById('tradeOfferedCash').value || 0);
         const requestedCash = Number(document.getElementById('tradeRequestedCash').value || 0);
+        const acceptedByRecipient = document.getElementById('tradeAccepted').checked;
         const res = await fetch(`/api/games/${matchId}/trade`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -164,12 +187,30 @@
                 requestedPropertyIds: requestedPropId ? [requestedPropId] : [],
                 offeredCash,
                 requestedCash,
-                acceptedByRecipient: true
+                acceptedByRecipient
             })
         });
         const data = await res.json();
         document.getElementById('actionMessage').innerText = data.message || data.error || '';
         if (data.state) renderState(data.state);
+    }
+
+    async function loadSummary() {
+        const res = await fetch(`/api/games/${matchId}/summary`);
+        const summary = await res.json();
+        const panel = document.getElementById('summaryPanel');
+        const rows = summary.ranking.map(r =>
+            `<tr><td>#${r.position}</td><td>${r.name} (${r.character})</td><td>R$ ${r.balance}</td><td>R$ ${r.netWorth}</td><td>${r.propertyCount}</td><td>${r.status}</td></tr>`
+        ).join('');
+        panel.innerHTML = `
+            <h3>Resumo da Partida ${summary.finished ? '- ENCERRADA' : '(Em andamento)'}</h3>
+            <div><strong>Vencedor:</strong> ${summary.winnerName ? summary.winnerName + ' (' + summary.winnerCharacter + ')' : 'Ainda em disputa'} | <strong>Rodadas:</strong> ${summary.totalRounds}</div>
+            <table>
+                <thead><tr><th>Pos</th><th>Jogador</th><th>Saldo</th><th>Patrimonio</th><th>Props</th><th>Status</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
+        panel.classList.remove('hidden');
     }
 
     function renderState(state) {
@@ -187,7 +228,7 @@
         document.getElementById('btnRoll').disabled = state.finished || state.rolledThisTurn;
         document.getElementById('btnBuy').disabled = state.finished || !state.pendingPurchaseProperty;
         const currentPlayer = state.players.find(p => p.id === state.currentPlayerId);
-        document.getElementById('btnBail').disabled = state.finished || !currentPlayer || currentPlayer.state !== 'PRESO';
+        document.getElementById('btnBail').disabled = state.finished || state.rolledThisTurn || !currentPlayer || currentPlayer.state !== 'PRESO';
         document.getElementById('btnEndTurn').disabled = state.finished;
 
         const grid = document.getElementById('boardGrid');
@@ -198,7 +239,8 @@
             const el = document.createElement('div');
             el.className = 'space' + (isCurrent ? ' active-space' : '');
             const propInfo = space.property
-                ? `<div>R$ ${space.property.purchasePrice} | Dono: ${space.property.ownerName || 'Banco'} (Nv ${space.property.upgradeLevel})</div>`
+                ? `<div>${space.property.type} | Preco: R$ ${space.property.purchasePrice} | Aluguel base: R$ ${space.property.baseRent}</div>
+                   <div>Dono: ${space.property.ownerName || 'Banco'} (Nv ${space.property.upgradeLevel})</div>`
                 : '';
             const tokens = playersHere.map(p => `<span class="token">${p.name}</span>`).join('');
             el.innerHTML = `
@@ -247,6 +289,10 @@
 
         const log = document.getElementById('eventLog');
         log.innerHTML = state.recentEvents.slice().reverse().map(e => `<div>[${e.type}] ${e.message}</div>`).join('');
+
+        if (state.finished) {
+            loadSummary();
+        }
     }
 </script>
 </body>

@@ -28,6 +28,9 @@ public class PayBailCommand implements GameCommand {
         if (!(player.getState() instanceof InPrisonState)) {
             return new CommandResult(false, "Jogador nao esta preso.", match);
         }
+        if (match.isRolledThisTurn()) {
+            return new CommandResult(false, "Turno ja utilizado. Pague a fianca no proximo turno.", match);
+        }
 
         BigDecimal bail = match.getConfig().getBailAmount();
         if (!player.canAfford(bail)) {

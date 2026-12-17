@@ -369,6 +369,146 @@ class GameEngineTest {
         assertNull(match.getPendingPurchaseProperty());
     }
 
+    @Test
+    void shouldRejectPropertyPurchaseWhenInsufficientFunds() {
+        Property expensive = new Property(
+                "Hotel Luxo",
+                PropertyType.ESTABELECIMENTO_COMERCIAL,
+                new BigDecimal("500"),
+                new BigDecimal("100"),
+                new BigDecimal("200"),
+                3,
+                true,
+                new UpgradedRentStrategy()
+        );
+        BoardFactory boardFactory = () -> new Board(List.of(
+                new StartSpace(0, "Inicio"),
+                new PropertySpace(1, expensive)
+        ));
+        GameMatch match = engine.createMatch(
+                twoPlayers(),
+                GameConfig.builder().initialBalance(new BigDecimal("100")).build(),
+                boardFactory,
+                fixedDice(new DiceRoll(1, 0)),
+                null,
+                false
+        );
+
+        engine.rollAndMove(match.getId());
+        CommandResult result = engine.buyPendingProperty(match.getId());
+
+        assertFalse(result.success());
+        assertNull(expensive.getOwner());
+    }
+
+    @Test
+    void shouldSellPropertyToBankAndLiquidateToAvoidBankruptcy() {
+        Property terreno = new Property(
+                "Terreno Sol",
+                PropertyType.TERRENO,
+                new BigDecimal("400"),
+                new BigDecimal("40"),
+                new BigDecimal("100"),
+                3,
+                true,
+                new UpgradedRentStrategy()
+        );
+        BoardFactory boardFactory = () -> new Board(List.of(
+                new StartSpace(0, "Inicio"),
+                new TaxSpace(1, "Imposto Alto", new BigDecimal("250")),
+                new PropertySpace(2, terreno)
+        ));
+        GameMatch match = engine.createMatch(
+                twoPlayers(),
+                GameConfig.builder().initialBalance(new BigDecimal("100")).build(),
+                boardFactory,
+                fixedDice(new DiceRoll(1, 0)),
+                null,
+                false
+        );
+
+        Player ana = match.getPlayers().get(0);
+        ana.addProperty(terreno);
+
+        engine.rollAndMove(match.getId());
+
+        assertFalse(ana.isBankrupt());
+        assertNull(terreno.getOwner());
+        assertEquals(new BigDecimal("50.00"), ana.getBalance());
+    }
+
+    @Test
+    void shouldSellPropertyManuallyToBank() {
+        Property bairro = new Property(
+                "Bairro Sul",
+                PropertyType.BAIRRO,
+                new BigDecimal("300"),
+                new BigDecimal("45"),
+                new BigDecimal("100"),
+                3,
+                true,
+                new UpgradedRentStrategy()
+        );
+        BoardFactory boardFactory = () -> new Board(List.of(
+                new StartSpace(0, "Inicio"),
+                new PropertySpace(1, bairro)
+        ));
+        GameMatch match = engine.createMatch(
+                twoPlayers(),
+                GameConfig.builder().initialBalance(new BigDecimal("100")).build(),
+                boardFactory,
+                fixedDice(new DiceRoll(1, 0)),
+                null,
+                false
+        );
+
+        Player ana = match.getPlayers().get(0);
+        ana.addProperty(bairro);
+
+        CommandResult sellResult = engine.sellPropertyToBank(match.getId(), bairro.getId());
+
+        assertTrue(sellResult.success());
+        assertNull(bairro.getOwner());
+        assertEquals(new BigDecimal("250.00"), ana.getBalance());
+    }
+
+    @Test
+    void shouldSkipTurnsInPrisonAndReleaseAfterMaxPrisonTurns() {
+        BoardFactory boardFactory = () -> new Board(List.of(
+                new StartSpace(0, "Inicio"),
+                new PrisonSpace(1, "Prisao"),
+                new RestSpace(2, "Descanso")
+        ));
+        GameMatch match = engine.createMatch(
+                twoPlayers(),
+                GameConfig.builder().initialBalance(new BigDecimal("500")).maxPrisonTurns(2).build(),
+                boardFactory,
+                fixedDice(new DiceRoll(1, 0), new DiceRoll(1, 1), new DiceRoll(1, 1)),
+                null,
+                false
+        );
+
+        Player ana = match.getPlayers().get(0);
+        engine.rollAndMove(match.getId());
+        assertInstanceOf(InPrisonState.class, ana.getState());
+        engine.endTurn(match.getId());
+
+        engine.rollAndMove(match.getId());
+        engine.endTurn(match.getId());
+
+        engine.rollAndMove(match.getId());
+        assertInstanceOf(InPrisonState.class, ana.getState());
+        assertEquals(1, ana.getPrisonTurns());
+        engine.endTurn(match.getId());
+
+        engine.rollAndMove(match.getId());
+        engine.endTurn(match.getId());
+
+        engine.rollAndMove(match.getId());
+        assertInstanceOf(ActiveState.class, ana.getState());
+        assertEquals(0, ana.getPrisonTurns());
+    }
+
     private List<GameEngine.PlayerInput> twoPlayers() {
         return List.of(
                 new GameEngine.PlayerInput("Ana", "Cartola"),

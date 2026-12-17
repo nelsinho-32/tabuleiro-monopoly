@@ -43,6 +43,13 @@ public class TradeCommand implements GameCommand {
         if (offeredCash.compareTo(BigDecimal.ZERO) < 0 || requestedCash.compareTo(BigDecimal.ZERO) < 0) {
             return new CommandResult(false, "Valores monetarios nao podem ser negativos.", match);
         }
+        boolean hasItems = !offer.getOfferedProperties().isEmpty()
+                || !offer.getRequestedProperties().isEmpty()
+                || offeredCash.compareTo(BigDecimal.ZERO) > 0
+                || requestedCash.compareTo(BigDecimal.ZERO) > 0;
+        if (!hasItems) {
+            return new CommandResult(false, "Negociacao deve envolver propriedades ou valores.", match);
+        }
         if (!proposer.canAfford(offeredCash) || !recipient.canAfford(requestedCash)) {
             return new CommandResult(false, "Saldo insuficiente para concluir a negociacao.", match);
         }
