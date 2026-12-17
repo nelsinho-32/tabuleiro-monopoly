@@ -54,6 +54,7 @@ mvn spring-boot:run
 | `POST` | `/api/partidas/{partidaId}/encerrar-turno` | Avanca para o proximo jogador |
 | `GET` | `/api/partidas/{partidaId}/resumo` | Retorna o resumo final e classificacao |
 
-## Documentacao de Arquitetura
+## Documentacao
 
-A justificativa detalhada dos padroes GoF, principios SOLID e padroes GRASP esta disponivel em [`docs/PADROES_DE_PROJETO.md`](docs/PADROES_DE_PROJETO.md).
+- Tutorial completo de como jogar: [`docs/TUTORIAL_JOGO.md`](docs/TUTORIAL_JOGO.md)
+- Justificativa dos padroes GoF, principios SOLID e padroes GRASP: [`docs/PADROES_DE_PROJETO.md`](docs/PADROES_DE_PROJETO.md)
