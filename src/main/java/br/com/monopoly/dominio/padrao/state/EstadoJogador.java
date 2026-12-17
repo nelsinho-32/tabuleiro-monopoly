@@ -9,6 +9,8 @@ public interface EstadoJogador {
 
     boolean podeLancarEMover();
 
+    boolean podePagarFianca();
+
     boolean isSolvente();
 
     void tratarTurnoBloqueado(Partida partida, Jogador jogador, PublicadorEventosJogo publicador);

@@ -5,7 +5,6 @@ import br.com.monopoly.dominio.modelo.Jogador;
 import br.com.monopoly.dominio.modelo.Partida;
 import br.com.monopoly.dominio.modelo.TipoEventoJogo;
 import br.com.monopoly.dominio.padrao.state.EstadoAtivo;
-import br.com.monopoly.dominio.padrao.state.EstadoPreso;
 
 import java.math.BigDecimal;
 
@@ -25,7 +24,7 @@ public class PagarFiancaComando implements ComandoJogo {
         }
 
         Jogador jogador = partida.getJogadorAtual();
-        if (!(jogador.getEstado() instanceof EstadoPreso)) {
+        if (!jogador.getEstado().podePagarFianca()) {
             return new ResultadoComando(false, "Jogador nao esta preso.", partida);
         }
         if (partida.isDadosLancadosNoTurno()) {

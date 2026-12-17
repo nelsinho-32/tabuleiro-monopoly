@@ -17,6 +17,11 @@ public class EstadoAtivo implements EstadoJogador {
     }
 
     @Override
+    public boolean podePagarFianca() {
+        return false;
+    }
+
+    @Override
     public boolean isSolvente() {
         return true;
     }
