@@ -9,8 +9,8 @@ Aplicacao digital inspirada no classico Monopoly desenvolvida em **Java 21+**, *
 - Lancamento de dois dados, movimentacao automatica e recompensa ao completar uma volta.
 - Compra, melhoria de nivel (quando aplicavel), venda ao banco e cobranca de aluguel dinamica.
 - Negociacao de propriedades e valores entre jogadores mediante aceite mutuo.
-- Liquidacao de ativos, falencia automatica, encerramento configuravel e resumo final com ranking por patrimonio.
-- Interface web interativa em `http://localhost:8080` e API REST em `/api/games`.
+- Liquidacao de ativos, falencia automatica, encerramento configuravel e resumo final com classificacao por patrimonio.
+- Interface web interativa em `http://localhost:8080` e API REST em `/api/partidas`.
 
 ## Pre-requisitos
 
@@ -37,22 +37,22 @@ mvn spring-boot:run
 
 4. Acesse no navegador:
 - Interface visual do jogo: `http://localhost:8080`
-- Health check da API: `http://localhost:8080/api/games/health`
+- Verificacao de saude da API: `http://localhost:8080/api/partidas/saude`
 
 ## Principais Endpoints REST
 
 | Metodo | Rota | Descricao |
 | --- | --- | --- |
-| `POST` | `/api/games` | Cria uma nova partida |
-| `GET` | `/api/games/{matchId}` | Consulta o estado atual da partida |
-| `POST` | `/api/games/{matchId}/roll` | Lanca os dados e executa a casa de destino |
-| `POST` | `/api/games/{matchId}/buy` | Compra a propriedade pendente do turno |
-| `POST` | `/api/games/{matchId}/properties/{propertyId}/upgrade` | Melhora o nivel da propriedade |
-| `POST` | `/api/games/{matchId}/properties/{propertyId}/sell` | Vende a propriedade ao banco |
-| `POST` | `/api/games/{matchId}/bail` | Paga fianca para sair da prisao |
-| `POST` | `/api/games/{matchId}/trade` | Executa negociacao entre jogadores |
-| `POST` | `/api/games/{matchId}/end-turn` | Avanca para o proximo jogador |
-| `GET` | `/api/games/{matchId}/summary` | Retorna o resumo final e ranking |
+| `POST` | `/api/partidas` | Cria uma nova partida |
+| `GET` | `/api/partidas/{partidaId}` | Consulta o estado atual da partida |
+| `POST` | `/api/partidas/{partidaId}/lancar` | Lanca os dados e executa a casa de destino |
+| `POST` | `/api/partidas/{partidaId}/comprar` | Compra a propriedade pendente do turno |
+| `POST` | `/api/partidas/{partidaId}/propriedades/{propriedadeId}/melhorar` | Melhora o nivel da propriedade |
+| `POST` | `/api/partidas/{partidaId}/propriedades/{propriedadeId}/vender` | Vende a propriedade ao banco |
+| `POST` | `/api/partidas/{partidaId}/fianca` | Paga fianca para sair da prisao |
+| `POST` | `/api/partidas/{partidaId}/negociar` | Executa negociacao entre jogadores |
+| `POST` | `/api/partidas/{partidaId}/encerrar-turno` | Avanca para o proximo jogador |
+| `GET` | `/api/partidas/{partidaId}/resumo` | Retorna o resumo final e classificacao |
 
 ## Documentacao de Arquitetura
 

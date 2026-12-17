@@ -38,260 +38,260 @@
 <body>
 <header>
     <h1>Jogo de Tabuleiro Monopoly (GoF + SOLID + GRASP)</h1>
-    <span id="roundBadge">Aguardando partida</span>
+    <span id="badgeRodada">Aguardando partida</span>
 </header>
 <main>
     <section class="card">
-        <div id="setupPanel">
+        <div id="painelConfiguracao">
             <h2>Nova Partida</h2>
-            <div id="playerInputs">
+            <div id="camposJogadores">
                 <div class="row">
-                    <input type="text" placeholder="Nome Jogador 1" value="Ana" class="p-name">
-                    <input type="text" placeholder="Personagem" value="Cartola" class="p-char">
+                    <input type="text" placeholder="Nome Jogador 1" value="Ana" class="j-nome">
+                    <input type="text" placeholder="Personagem" value="Cartola" class="j-personagem">
                 </div>
                 <div class="row">
-                    <input type="text" placeholder="Nome Jogador 2" value="Bruno" class="p-name">
-                    <input type="text" placeholder="Personagem" value="Carro" class="p-char">
+                    <input type="text" placeholder="Nome Jogador 2" value="Bruno" class="j-nome">
+                    <input type="text" placeholder="Personagem" value="Carro" class="j-personagem">
                 </div>
             </div>
             <div class="row">
-                <input type="number" id="cfgInitialBalance" placeholder="Saldo Inicial" value="1500">
-                <input type="number" id="cfgMaxRounds" placeholder="Max Rodadas" value="20">
+                <input type="number" id="cfgSaldoInicial" placeholder="Saldo Inicial" value="1500">
+                <input type="number" id="cfgMaximoRodadas" placeholder="Max Rodadas" value="20">
             </div>
-            <select id="cfgVictoryMode">
+            <select id="cfgModoVitoria">
                 <option value="false">Encerramento: Ultimo jogador solvente</option>
                 <option value="true">Encerramento: Limite de rodadas (maior patrimonio)</option>
             </select>
-            <button class="btn" onclick="addPlayerField()">+ Adicionar Jogador</button>
-            <button class="btn btn-success" onclick="startGame()">Iniciar Partida</button>
+            <button class="btn" onclick="adicionarCampoJogador()">+ Adicionar Jogador</button>
+            <button class="btn btn-success" onclick="iniciarPartida()">Iniciar Partida</button>
         </div>
-        <div id="boardPanel" class="hidden">
+        <div id="painelTabuleiro" class="hidden">
             <h2>Tabuleiro (20 Casas)</h2>
-            <div id="boardGrid" class="board-grid"></div>
-            <div id="summaryPanel" class="summary-box hidden"></div>
+            <div id="gradeTabuleiro" class="board-grid"></div>
+            <div id="painelResumo" class="summary-box hidden"></div>
         </div>
     </section>
 
     <section class="card">
-        <div id="controlsPanel" class="hidden">
-            <h2 id="turnTitle">Turno</h2>
-            <p id="diceInfo"></p>
+        <div id="painelControles" class="hidden">
+            <h2 id="tituloTurno">Turno</h2>
+            <p id="infoDados"></p>
             <div>
-                <button class="btn" id="btnRoll" onclick="apiAction('roll')">Lancar Dados</button>
-                <button class="btn btn-success" id="btnBuy" onclick="apiAction('buy')">Comprar Propriedade</button>
-                <button class="btn btn-warn" id="btnBail" onclick="apiAction('bail')">Pagar Fianca</button>
-                <button class="btn" id="btnEndTurn" onclick="endTurn()">Encerrar Turno</button>
-                <button class="btn" onclick="loadSummary()">Ver Resumo</button>
+                <button class="btn" id="btnLancar" onclick="executarAcao('lancar')">Lancar Dados</button>
+                <button class="btn btn-success" id="btnComprar" onclick="executarAcao('comprar')">Comprar Propriedade</button>
+                <button class="btn btn-warn" id="btnFianca" onclick="executarAcao('fianca')">Pagar Fianca</button>
+                <button class="btn" id="btnEncerrarTurno" onclick="encerrarTurno()">Encerrar Turno</button>
+                <button class="btn" onclick="carregarResumo()">Ver Resumo</button>
             </div>
-            <div id="actionMessage" style="margin:8px 0;color:#38bdf8;font-size:13px;"></div>
+            <div id="mensagemAcao" style="margin:8px 0;color:#38bdf8;font-size:13px;"></div>
             <h3>Jogadores</h3>
-            <div id="playersList"></div>
+            <div id="listaJogadores"></div>
             <h3>Negociacao</h3>
-            <select id="tradeRecipient"></select>
-            <select id="tradeOfferedProp"></select>
-            <select id="tradeRequestedProp"></select>
+            <select id="negDestinatario"></select>
+            <select id="negPropOfertada"></select>
+            <select id="negPropSolicitada"></select>
             <div class="row">
-                <input type="number" id="tradeOfferedCash" placeholder="Oferta R$" value="0">
-                <input type="number" id="tradeRequestedCash" placeholder="Pedido R$" value="0">
+                <input type="number" id="negDinheiroOfertado" placeholder="Oferta R$" value="0">
+                <input type="number" id="negDinheiroSolicitado" placeholder="Pedido R$" value="0">
             </div>
             <label class="check">
-                <input type="checkbox" id="tradeAccepted" checked>
+                <input type="checkbox" id="negAceita" checked>
                 Destinatario concorda com os termos da negociacao
             </label>
-            <button class="btn" onclick="executeTrade()">Executar Negociacao</button>
+            <button class="btn" onclick="executarNegociacao()">Executar Negociacao</button>
             <h3>Eventos</h3>
-            <div id="eventLog" class="log"></div>
+            <div id="logEventos" class="log"></div>
         </div>
-        <div id="welcomeInfo">
+        <div id="infoBoasVindas">
             <h2>Instrucoes</h2>
-            <p>Configure ao menos 2 jogadores e clique em Iniciar Partida para demonstrar o jogo pelo navegador ou via API REST em <code>/api/games</code>.</p>
+            <p>Configure ao menos 2 jogadores e clique em Iniciar Partida para demonstrar o jogo pelo navegador ou via API REST em <code>/api/partidas</code>.</p>
         </div>
     </section>
 </main>
 <script>
-    let matchId = null;
-    let currentState = null;
+    let partidaId = null;
+    let estadoAtual = null;
 
-    function addPlayerField() {
+    function adicionarCampoJogador() {
         const div = document.createElement('div');
         div.className = 'row';
-        div.innerHTML = '<input type="text" placeholder="Nome Jogador" class="p-name"><input type="text" placeholder="Personagem" class="p-char">';
-        document.getElementById('playerInputs').appendChild(div);
+        div.innerHTML = '<input type="text" placeholder="Nome Jogador" class="j-nome"><input type="text" placeholder="Personagem" class="j-personagem">';
+        document.getElementById('camposJogadores').appendChild(div);
     }
 
-    async function startGame() {
-        const names = document.querySelectorAll('.p-name');
-        const chars = document.querySelectorAll('.p-char');
-        const players = [];
-        for (let i = 0; i < names.length; i++) {
-            if (names[i].value.trim() && chars[i].value.trim()) {
-                players.push({ name: names[i].value.trim(), character: chars[i].value.trim() });
+    async function iniciarPartida() {
+        const nomes = document.querySelectorAll('.j-nome');
+        const personagens = document.querySelectorAll('.j-personagem');
+        const jogadores = [];
+        for (let i = 0; i < nomes.length; i++) {
+            if (nomes[i].value.trim() && personagens[i].value.trim()) {
+                jogadores.push({ nome: nomes[i].value.trim(), personagem: personagens[i].value.trim() });
             }
         }
-        const initialBalance = Number(document.getElementById('cfgInitialBalance').value || 1500);
-        const maxRounds = Number(document.getElementById('cfgMaxRounds').value || 20);
-        const useMaxRoundsVictory = document.getElementById('cfgVictoryMode').value === 'true';
-        const res = await fetch('/api/games', {
+        const saldoInicial = Number(document.getElementById('cfgSaldoInicial').value || 1500);
+        const maximoRodadas = Number(document.getElementById('cfgMaximoRodadas').value || 20);
+        const usarVitoriaPorRodadas = document.getElementById('cfgModoVitoria').value === 'true';
+        const res = await fetch('/api/partidas', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ players, initialBalance, maxRounds, useMaxRoundsVictory, shuffleOrder: true })
+            body: JSON.stringify({ jogadores, saldoInicial, maximoRodadas, usarVitoriaPorRodadas, embaralharOrdem: true })
         });
-        const data = await res.json();
+        const dados = await res.json();
         if (!res.ok) {
-            alert(data.error || 'Erro ao criar partida');
+            alert(dados.erro || 'Erro ao criar partida');
             return;
         }
-        matchId = data.matchId;
-        document.getElementById('setupPanel').classList.add('hidden');
-        document.getElementById('welcomeInfo').classList.add('hidden');
-        document.getElementById('boardPanel').classList.remove('hidden');
-        document.getElementById('controlsPanel').classList.remove('hidden');
-        renderState(data);
+        partidaId = dados.partidaId;
+        document.getElementById('painelConfiguracao').classList.add('hidden');
+        document.getElementById('infoBoasVindas').classList.add('hidden');
+        document.getElementById('painelTabuleiro').classList.remove('hidden');
+        document.getElementById('painelControles').classList.remove('hidden');
+        renderizarEstado(dados);
     }
 
-    async function apiAction(action) {
-        const res = await fetch(`/api/games/${matchId}/${action}`, { method: 'POST' });
-        const data = await res.json();
-        document.getElementById('actionMessage').innerText = data.message || data.error || '';
-        if (data.state) renderState(data.state);
+    async function executarAcao(acao) {
+        const res = await fetch(`/api/partidas/${partidaId}/${acao}`, { method: 'POST' });
+        const dados = await res.json();
+        document.getElementById('mensagemAcao').innerText = dados.mensagem || dados.erro || '';
+        if (dados.estado) renderizarEstado(dados.estado);
     }
 
-    async function propertyAction(propId, action) {
-        const res = await fetch(`/api/games/${matchId}/properties/${propId}/${action}`, { method: 'POST' });
-        const data = await res.json();
-        document.getElementById('actionMessage').innerText = data.message || data.error || '';
-        if (data.state) renderState(data.state);
+    async function acaoPropriedade(propId, acao) {
+        const res = await fetch(`/api/partidas/${partidaId}/propriedades/${propId}/${acao}`, { method: 'POST' });
+        const dados = await res.json();
+        document.getElementById('mensagemAcao').innerText = dados.mensagem || dados.erro || '';
+        if (dados.estado) renderizarEstado(dados.estado);
     }
 
-    async function endTurn() {
-        const res = await fetch(`/api/games/${matchId}/end-turn`, { method: 'POST' });
-        const data = await res.json();
-        document.getElementById('actionMessage').innerText = '';
-        renderState(data);
+    async function encerrarTurno() {
+        const res = await fetch(`/api/partidas/${partidaId}/encerrar-turno`, { method: 'POST' });
+        const dados = await res.json();
+        document.getElementById('mensagemAcao').innerText = '';
+        renderizarEstado(dados);
     }
 
-    async function executeTrade() {
-        const recipientId = document.getElementById('tradeRecipient').value;
-        const offeredPropId = document.getElementById('tradeOfferedProp').value;
-        const requestedPropId = document.getElementById('tradeRequestedProp').value;
-        const offeredCash = Number(document.getElementById('tradeOfferedCash').value || 0);
-        const requestedCash = Number(document.getElementById('tradeRequestedCash').value || 0);
-        const acceptedByRecipient = document.getElementById('tradeAccepted').checked;
-        const res = await fetch(`/api/games/${matchId}/trade`, {
+    async function executarNegociacao() {
+        const destinatarioId = document.getElementById('negDestinatario').value;
+        const propOfertadaId = document.getElementById('negPropOfertada').value;
+        const propSolicitadaId = document.getElementById('negPropSolicitada').value;
+        const dinheiroOfertado = Number(document.getElementById('negDinheiroOfertado').value || 0);
+        const dinheiroSolicitado = Number(document.getElementById('negDinheiroSolicitado').value || 0);
+        const aceitaPeloDestinatario = document.getElementById('negAceita').checked;
+        const res = await fetch(`/api/partidas/${partidaId}/negociar`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                proposerId: currentState.currentPlayerId,
-                recipientId,
-                offeredPropertyIds: offeredPropId ? [offeredPropId] : [],
-                requestedPropertyIds: requestedPropId ? [requestedPropId] : [],
-                offeredCash,
-                requestedCash,
-                acceptedByRecipient
+                proponenteId: estadoAtual.jogadorAtualId,
+                destinatarioId,
+                propriedadesOfertadasIds: propOfertadaId ? [propOfertadaId] : [],
+                propriedadesSolicitadasIds: propSolicitadaId ? [propSolicitadaId] : [],
+                dinheiroOfertado,
+                dinheiroSolicitado,
+                aceitaPeloDestinatario
             })
         });
-        const data = await res.json();
-        document.getElementById('actionMessage').innerText = data.message || data.error || '';
-        if (data.state) renderState(data.state);
+        const dados = await res.json();
+        document.getElementById('mensagemAcao').innerText = dados.mensagem || dados.erro || '';
+        if (dados.estado) renderizarEstado(dados.estado);
     }
 
-    async function loadSummary() {
-        const res = await fetch(`/api/games/${matchId}/summary`);
-        const summary = await res.json();
-        const panel = document.getElementById('summaryPanel');
-        const rows = summary.ranking.map(r =>
-            `<tr><td>#${r.position}</td><td>${r.name} (${r.character})</td><td>R$ ${r.balance}</td><td>R$ ${r.netWorth}</td><td>${r.propertyCount}</td><td>${r.status}</td></tr>`
+    async function carregarResumo() {
+        const res = await fetch(`/api/partidas/${partidaId}/resumo`);
+        const resumo = await res.json();
+        const painel = document.getElementById('painelResumo');
+        const linhas = resumo.classificacao.map(r =>
+            `<tr><td>#${r.colocacao}</td><td>${r.nome} (${r.personagem})</td><td>R$ ${r.saldo}</td><td>R$ ${r.patrimonioLiquido}</td><td>${r.quantidadePropriedades}</td><td>${r.status}</td></tr>`
         ).join('');
-        panel.innerHTML = `
-            <h3>Resumo da Partida ${summary.finished ? '- ENCERRADA' : '(Em andamento)'}</h3>
-            <div><strong>Vencedor:</strong> ${summary.winnerName ? summary.winnerName + ' (' + summary.winnerCharacter + ')' : 'Ainda em disputa'} | <strong>Rodadas:</strong> ${summary.totalRounds}</div>
+        painel.innerHTML = `
+            <h3>Resumo da Partida ${resumo.encerrada ? '- ENCERRADA' : '(Em andamento)'}</h3>
+            <div><strong>Vencedor:</strong> ${resumo.nomeVencedor ? resumo.nomeVencedor + ' (' + resumo.personagemVencedor + ')' : 'Ainda em disputa'} | <strong>Rodadas:</strong> ${resumo.totalRodadas}</div>
             <table>
                 <thead><tr><th>Pos</th><th>Jogador</th><th>Saldo</th><th>Patrimonio</th><th>Props</th><th>Status</th></tr></thead>
-                <tbody>${rows}</tbody>
+                <tbody>${linhas}</tbody>
             </table>
         `;
-        panel.classList.remove('hidden');
+        painel.classList.remove('hidden');
     }
 
-    function renderState(state) {
-        currentState = state;
-        document.getElementById('roundBadge').innerText = state.finished
-            ? `Encerrada - Vencedor: ${state.winnerName}`
-            : `Rodada ${state.round} | Vez de: ${state.currentPlayerName}`;
-        document.getElementById('turnTitle').innerText = state.finished
-            ? `Vencedor: ${state.winnerName}`
-            : `Turno de ${state.currentPlayerName}`;
-        document.getElementById('diceInfo').innerText = state.lastRoll
-            ? `Ultimo dado: ${state.lastRoll.die1} + ${state.lastRoll.die2} = ${state.lastRoll.die1 + state.lastRoll.die2}`
+    function renderizarEstado(estado) {
+        estadoAtual = estado;
+        document.getElementById('badgeRodada').innerText = estado.encerrada
+            ? `Encerrada - Vencedor: ${estado.nomeVencedor}`
+            : `Rodada ${estado.rodada} | Vez de: ${estado.nomeJogadorAtual}`;
+        document.getElementById('tituloTurno').innerText = estado.encerrada
+            ? `Vencedor: ${estado.nomeVencedor}`
+            : `Turno de ${estado.nomeJogadorAtual}`;
+        document.getElementById('infoDados').innerText = estado.ultimoLancamento
+            ? `Ultimo dado: ${estado.ultimoLancamento.dado1} + ${estado.ultimoLancamento.dado2} = ${estado.ultimoLancamento.dado1 + estado.ultimoLancamento.dado2}`
             : 'Dados ainda nao lancados';
 
-        document.getElementById('btnRoll').disabled = state.finished || state.rolledThisTurn;
-        document.getElementById('btnBuy').disabled = state.finished || !state.pendingPurchaseProperty;
-        const currentPlayer = state.players.find(p => p.id === state.currentPlayerId);
-        document.getElementById('btnBail').disabled = state.finished || state.rolledThisTurn || !currentPlayer || currentPlayer.state !== 'PRESO';
-        document.getElementById('btnEndTurn').disabled = state.finished;
+        document.getElementById('btnLancar').disabled = estado.encerrada || estado.dadosLancadosNoTurno;
+        document.getElementById('btnComprar').disabled = estado.encerrada || !estado.propriedadePendenteCompra;
+        const jogadorAtual = estado.jogadores.find(j => j.id === estado.jogadorAtualId);
+        document.getElementById('btnFianca').disabled = estado.encerrada || estado.dadosLancadosNoTurno || !jogadorAtual || jogadorAtual.estado !== 'PRESO';
+        document.getElementById('btnEncerrarTurno').disabled = estado.encerrada;
 
-        const grid = document.getElementById('boardGrid');
-        grid.innerHTML = '';
-        state.board.forEach(space => {
-            const playersHere = state.players.filter(p => p.position === space.index && p.state !== 'FALIDO');
-            const isCurrent = currentPlayer && currentPlayer.position === space.index;
+        const grade = document.getElementById('gradeTabuleiro');
+        grade.innerHTML = '';
+        estado.tabuleiro.forEach(casa => {
+            const jogadoresAqui = estado.jogadores.filter(j => j.posicao === casa.indice && j.estado !== 'FALIDO');
+            const ehAtual = jogadorAtual && jogadorAtual.posicao === casa.indice;
             const el = document.createElement('div');
-            el.className = 'space' + (isCurrent ? ' active-space' : '');
-            const propInfo = space.property
-                ? `<div>${space.property.type} | Preco: R$ ${space.property.purchasePrice} | Aluguel base: R$ ${space.property.baseRent}</div>
-                   <div>Dono: ${space.property.ownerName || 'Banco'} (Nv ${space.property.upgradeLevel})</div>`
+            el.className = 'space' + (ehAtual ? ' active-space' : '');
+            const infoProp = casa.propriedade
+                ? `<div>${casa.propriedade.tipo} | Preco: R$ ${casa.propriedade.precoCompra} | Aluguel base: R$ ${casa.propriedade.aluguelBase}</div>
+                   <div>Dono: ${casa.propriedade.nomeProprietario || 'Banco'} (Nv ${casa.propriedade.nivelMelhoria})</div>`
                 : '';
-            const tokens = playersHere.map(p => `<span class="token">${p.name}</span>`).join('');
+            const pecas = jogadoresAqui.map(j => `<span class="token">${j.nome}</span>`).join('');
             el.innerHTML = `
                 <div>
-                    <div class="space-type">[${space.index}] ${space.spaceType}</div>
-                    <div class="space-name">${space.name}</div>
-                    ${propInfo}
+                    <div class="space-type">[${casa.indice}] ${casa.tipoCasa}</div>
+                    <div class="space-name">${casa.nome}</div>
+                    ${infoProp}
                 </div>
-                <div class="tokens">${tokens}</div>
+                <div class="tokens">${pecas}</div>
             `;
-            grid.appendChild(el);
+            grade.appendChild(el);
         });
 
-        const playersList = document.getElementById('playersList');
-        playersList.innerHTML = '';
-        state.players.forEach(p => {
-            const propsHtml = p.properties.map(pr => {
-                const isOwnerTurn = p.id === state.currentPlayerId && !state.finished;
-                const upgBtn = isOwnerTurn && pr.upgradeable && pr.upgradeLevel < pr.maxUpgrades
-                    ? `<button class="btn" style="padding:2px 6px;font-size:11px;" onclick="propertyAction('${pr.id}','upgrade')">Melhorar</button>` : '';
-                const sellBtn = isOwnerTurn
-                    ? `<button class="btn btn-warn" style="padding:2px 6px;font-size:11px;" onclick="propertyAction('${pr.id}','sell')">Vender</button>` : '';
-                return `<div style="margin-left:8px;">- ${pr.name} (Nv ${pr.upgradeLevel}) ${upgBtn} ${sellBtn}</div>`;
+        const listaJogadores = document.getElementById('listaJogadores');
+        listaJogadores.innerHTML = '';
+        estado.jogadores.forEach(j => {
+            const propsHtml = j.propriedades.map(pr => {
+                const turnoDoDono = j.id === estado.jogadorAtualId && !estado.encerrada;
+                const btnMelhorar = turnoDoDono && pr.melhoravel && pr.nivelMelhoria < pr.maximoMelhorias
+                    ? `<button class="btn" style="padding:2px 6px;font-size:11px;" onclick="acaoPropriedade('${pr.id}','melhorar')">Melhorar</button>` : '';
+                const btnVender = turnoDoDono
+                    ? `<button class="btn btn-warn" style="padding:2px 6px;font-size:11px;" onclick="acaoPropriedade('${pr.id}','vender')">Vender</button>` : '';
+                return `<div style="margin-left:8px;">- ${pr.nome} (Nv ${pr.nivelMelhoria}) ${btnMelhorar} ${btnVender}</div>`;
             }).join('');
-            const row = document.createElement('div');
-            row.className = 'player-row';
-            row.innerHTML = `<strong>${p.name}</strong> (${p.character}) | Saldo: R$ ${p.balance} | Patrimonio: R$ ${p.netWorth} | [${p.state}]${propsHtml}`;
-            playersList.appendChild(row);
+            const linha = document.createElement('div');
+            linha.className = 'player-row';
+            linha.innerHTML = `<strong>${j.nome}</strong> (${j.personagem}) | Saldo: R$ ${j.saldo} | Patrimonio: R$ ${j.patrimonioLiquido} | [${j.estado}]${propsHtml}`;
+            listaJogadores.appendChild(linha);
         });
 
-        const recSelect = document.getElementById('tradeRecipient');
-        recSelect.innerHTML = state.players
-            .filter(p => p.id !== state.currentPlayerId && p.state !== 'FALIDO')
-            .map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        const selDest = document.getElementById('negDestinatario');
+        selDest.innerHTML = estado.jogadores
+            .filter(j => j.id !== estado.jogadorAtualId && j.estado !== 'FALIDO')
+            .map(j => `<option value="${j.id}">${j.nome}</option>`).join('');
 
-        const offSelect = document.getElementById('tradeOfferedProp');
-        offSelect.innerHTML = '<option value="">Nenhuma propriedade ofertada</option>' +
-            (currentPlayer ? currentPlayer.properties.map(pr => `<option value="${pr.id}">${pr.name}</option>`).join('') : '');
+        const selOfertada = document.getElementById('negPropOfertada');
+        selOfertada.innerHTML = '<option value="">Nenhuma propriedade ofertada</option>' +
+            (jogadorAtual ? jogadorAtual.propriedades.map(pr => `<option value="${pr.id}">${pr.nome}</option>`).join('') : '');
 
-        const reqSelect = document.getElementById('tradeRequestedProp');
-        const otherProps = state.players
-            .filter(p => p.id !== state.currentPlayerId)
-            .flatMap(p => p.properties.map(pr => ({ ...pr, ownerName: p.name })));
-        reqSelect.innerHTML = '<option value="">Nenhuma propriedade solicitada</option>' +
-            otherProps.map(pr => `<option value="${pr.id}">${pr.name} (${pr.ownerName})</option>`).join('');
+        const selSolicitada = document.getElementById('negPropSolicitada');
+        const outrasProps = estado.jogadores
+            .filter(j => j.id !== estado.jogadorAtualId)
+            .flatMap(j => j.propriedades.map(pr => ({ ...pr, nomeDono: j.nome })));
+        selSolicitada.innerHTML = '<option value="">Nenhuma propriedade solicitada</option>' +
+            outrasProps.map(pr => `<option value="${pr.id}">${pr.nome} (${pr.nomeDono})</option>`).join('');
 
-        const log = document.getElementById('eventLog');
-        log.innerHTML = state.recentEvents.slice().reverse().map(e => `<div>[${e.type}] ${e.message}</div>`).join('');
+        const log = document.getElementById('logEventos');
+        log.innerHTML = estado.eventosRecentes.slice().reverse().map(e => `<div>[${e.tipo}] ${e.mensagem}</div>`).join('');
 
-        if (state.finished) {
-            loadSummary();
+        if (estado.encerrada) {
+            carregarResumo();
         }
     }
 </script>
